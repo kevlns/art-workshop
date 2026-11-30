@@ -17,7 +17,7 @@
   "environment": [
     {
       "name": "ART_WORKSHOP_CONFIG",
-      "description": "外部本地配置文件路径；未指定时使用用户配置目录/art-workshop/config.json"
+      "description": "外部本地配置文件路径，默认 <VANT_HOME 或 ~/.vant>/tools/art-workshop/config.json。"
     }
   ],
   "agent": {

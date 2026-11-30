@@ -1,32 +1,30 @@
 <!-- Copyright © 2026 Vant <sl_kevln@163.com> -->
 
-# Vant 美术工坊
+# Vant · 美术工坊
 
 `@kevlns/art-workshop`
 
-## 功能
+## 简介
 
 `image` 管理图片风格、参考、制作与定版，`video` 管理剧本、镜头和成片，`spine` 从原画拆件、骨架蒙皮和动作配方构建 Spine 4.2 运行资源，并生成验收帧。
 
-## 环境要求
+## 安装
+
+### 环境要求
 
 图片通道需要 Node.js 20.9 及以上；视频通道需要 Node.js 22.13 及以上及 SQLite 支持。本地生成还需工具检测通过的 Python、显卡驱动与 ComfyUI 环境；视频合成和取帧需要 FFmpeg / ffprobe。 Spine 拆件与编译在本地执行，WebGL 取帧需要 Chrome、Edge 或 Chromium。
-
-## 安装
 
 ```sh
 npm install -g @kevlns/art-workshop
 ```
 
-## 快速开始
+## 基本用法
 
 ```sh
 art-workshop image config show
 art-workshop image config validate
 art-workshop image agent index
 ```
-
-## 使用说明
 
 ### 使用流程
 
@@ -44,11 +42,13 @@ art-workshop image agent index
 
 本地为 ComfyUI 内置 Qwen Image 2.1 Q4、CPU 文本编码器方案，支持生成和显式底图编辑。自定义 API workflow 需要明确 bindings 与完整适配，不能把任意导入工作流视为可执行。
 
-远程图片通过工具登记的协议适配器直接调用，目前登记 DashScope。模型、参数与支持状态由 art 内部登记表维护，Vant 读取同一目录，不复制型号判断。分析使用独立视觉模型连接；未注入视觉连接时使用百炼 CLI。Token Plan 是渠道，DashScope 是协议，不能据协议擅自替换实例地址和凭据。
+远程图片通过工具登记的 DashScope 和 OpenAI Images 协议适配器直接调用。模型、参数与支持状态由 art 内部登记表维护，Vant 读取同一目录。分析使用独立视觉模型连接，未注入视觉连接时使用百炼 CLI。调用时保留实际选定实例的地址和凭据。
 
 应用数据根默认 `~/.vant`，可由 `VANT_HOME` 覆盖。工具配置为 `~/.vant/tools/art-workshop/config.json`；Vant 将工程美术数据绑定至工程 `.vant/art`。共享模型环境默认 `~/.vant/art-env`，控制状态与日志归用户数据根；安装根保存环境标记 `vant.art.config.json`。
 
-## 开发与验证
+## 参考
+
+### 开发与验证
 
 ```sh
 npm ci
@@ -58,10 +58,10 @@ npm run test:package
 
 命令返回、结构校验、模拟测试与外部平台实际运行分别核验。发布版本和依赖以随包 `package.json` 为准。
 
-## 文档
+### 文档
 
 [Agent 调用规范](skills/art-workshop/SKILL.md) · [文档规范](docs/documentation.md) · [art 命令参考](docs/commands.md) · [配置与存储](docs/configuration.md) · [风格核心职责与问题决策](docs/core-guidance.md) · [art 工程与输入结构](docs/data-formats.md) · [本地环境检测与部署](docs/deployment.md) · [模型与执行架构](docs/model-architecture.md) · [模式与调用流程](docs/modes.md) · [远程图片适配与筛选](docs/remote-models.md) · [任务控制与诊断](docs/troubleshooting.md)
 
-## 许可与版权
+## 版权与许可
 
 本工具采用 [LGPLv3 及 Vant 应用开发例外](LICENSE)。Copyright © 2026 Vant <sl_kevln@163.com>。Vant 为工具集品牌；Figma、Unity、Steam、微信及其组件归各自权利人所有，第三方组件适用各自许可。

@@ -2,6 +2,12 @@
 
 # 更新日志
 
+## 1.0.0 · 2026-11-30
+
+- 统一产品文档、安装入口和 Agent 命令参考。
+- 图片支持已登记的 DashScope 和 OpenAI Images 协议。视频取消保留原任务身份和上游状态。
+- 随包分发 Spine 4.2 拆件、骨架与动作构建、WebGL 取帧命令及指南。
+
 ## 0.6.3
 
 - GPT Image 2.5 Flare 与 Sunburst 支持 OpenAI Images 文生图与参考图编辑，图片结果支持 HTTPS 下载或 Base64 落盘。
