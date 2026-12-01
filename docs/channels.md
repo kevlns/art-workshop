@@ -52,6 +52,8 @@ DSH 负责自己的权限、项目与会话身份、原生附件准入及外层�
 
 ### 远程视频与媒体工具
 
-视频 SDK 的 `createVideoChannel({ root, workspaceId, resolveVideoCredential })` 支持异步凭据解析函数。连接包含 `id`、`provider`、`baseUrl` 和 `models`，PackyAPI 另填 `group`。独立 CLI 可从当前进程的 `VANT_VIDEO_CONNECTION_KEYS` 读取 JSON 数组，每项以 `id`、`provider`、`baseUrl` 绑定 `key`；桌面插件通过 DSH 凭据管理自动提供。读取模型列表与校验参数均不会创建付费任务。
+视频 SDK 的 `createVideoChannel({ root, workspaceId, resolveVideoCredential })` 支持异步凭据解析函数。连接包含 `id`、`provider`、`baseUrl` 和 `models`。每个模型使用 `{id,modes}` 选择至少一种支持的方式，例如 `{"id":"MiniMax-H3","modes":["text","boundary"]}`。保存按设置的 `expectedRevision` 校验，旧设置读取时转换为当前结构，原模型身份和已提交任务保持可恢复。
 
-`createFfmpegEnvironment().status()` 检测 ffmpeg 与 ffprobe，`.ensure(settings, {signal,onProgress})` 可复用或安装匹配平台的一对可执行文件。剪辑及取帧按需安装。生成结果在原任务下下载并校验，可据实际视频元数据确认帧率与尺寸。
+独立 CLI 可从当前进程的 `VANT_VIDEO_CONNECTION_KEYS` 读取 JSON 数组，每项以 `id`、`provider`、`baseUrl` 绑定 `key`。桌面插件从 DSH 凭据服务提供密钥。PackyAPI 的只读检查比对所选模型是否在该密钥的目录中可见。读取模型列表、检查连接与校验参数均不会创建付费任务。[视频模型与能力](../skills/art-workshop/references/video.md)
+
+`art-workshop video media status` 和 SDK 的 `createFfmpegEnvironment().status()` 检测 FFmpeg 与 ffprobe。SDK 的 `.ensure(settings, {signal,onProgress})` 可复用或安装匹配平台的一对可执行文件。生成结果在原任务下下载并校验，可据实际视频元数据确认帧率与尺寸。[视频剪辑工具](video-ffmpeg.md)

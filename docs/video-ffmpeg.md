@@ -1,7 +1,8 @@
 <!-- Copyright © 2026 Vant <sl_kevln@163.com> -->
+
 # 视频剪辑工具
 
-采纳视频、提取帧和合成视频时，美术工坊会先检测 FFmpeg 和 ffprobe。检测会实际编码和解码短片、读取音视频轨，并提取 PNG 帧。通过检测的本机安装可直接使用。macOS 还会查找 Homebrew 的常用安装目录。
+用 `art-workshop video media status` 或 `v-cli art video media status` 检测当前 FFmpeg 和 ffprobe。检测会实际编码和解码短片、读取音视频轨，并提取 PNG 帧。通过检测的本机安装可直接使用。macOS 还会查找 Homebrew 的常用安装目录。
 
 Windows x64、macOS Apple Silicon 和 macOS Intel 缺少可用工具时，首次处理视频会自动下载、验证和安装，随后继续当前操作。检测状态可查看下载字节和安装阶段。下载失败后可重新执行原操作，其他进程也可复用已完成的安装。
 

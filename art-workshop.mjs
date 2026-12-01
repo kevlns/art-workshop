@@ -54,7 +54,7 @@ if(channel==='video'){
       return bindings.find(b => b.id === c.id && b.provider === c.provider && b.baseUrl === c.baseUrl)?.key;
     };
     api=createVideoChannel({root,workspaceId,resolveVideoCredential});
-    const readonly=readActions.has(action)||action==='media.status';
+    const readonly=readActions.has(action);
     const result=readonly?await api.execute(action,input):await (await import('./lib/channel-operation.mjs')).executeChannelOperation({root,workspaceId,operationId:values.operation,action,input,execute:()=>api.execute(action,input)});
     console.log(JSON.stringify(result,null,2));
   }catch(error){console.log(JSON.stringify({ok:false,error:error.message,...(error.code?{code:error.code}:{}),...(error.unknown===true?{unknown:true}:{}),...(error.operationId?{operationId:error.operationId}:{})},null,2));process.exitCode=1;}

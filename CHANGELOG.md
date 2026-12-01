@@ -2,6 +2,12 @@
 
 # 更新日志
 
+## 1.0.1 · 2026-12-01
+
+- 视频支持 MiniMax、方舟 Seedance、百炼 Wan 和 PackyAPI。每条连接可按模型启用所需的生成方式。
+- 远程运行按原供应商任务 ID 恢复和查询。旧设置保留原模型身份，读取后可按原版本保存新配置。
+- Windows x64、macOS Apple Silicon 和 Intel 支持按需安装经校验的 FFmpeg 与 ffprobe。Apple Silicon 本地图片环境支持 MPS。
+
 ## 1.0.0 · 2026-11-30
 
 - 统一产品文档、安装入口和 Agent 命令参考。

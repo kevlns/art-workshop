@@ -16,7 +16,27 @@
 
 连接的 API Key 决定实际可访问的模型，由宿主从凭据服务注入运行进程。连接检查通过只读接口核对；真实生成结果由供应商回执和保存的可播放视频确认。远程任务始终使用原任务 ID 查询，使用 ffprobe 核对实际帧率、尺寸和时长。
 
-Windows x64、macOS arm64/x64 支持检测并自动安装 FFmpeg 与 ffprobe，优先复用可用的本机工具。安装缓存独立于项目，无需修改系统 PATH。
+## 视频模型能力
+
+| 供应商 | 模型 | 文生 | 首帧 | 首尾帧 | 参考图 |
+| --- | --- | --- | --- | --- | --- |
+| MiniMax | MiniMax-H3、Lite、Highspeed、Max | 支持 | 支持 | 支持 | 支持 |
+| 火山方舟 | Seedance 2.5、2.5 Flash、2.0、2.0 Fast、2.0 Mini | 支持 | 支持 | 支持 | 支持 |
+| 百炼 | wan2.7-t2v | 支持 | — | — | — |
+| 百炼 | wan2.7-i2v | — | 支持 | 支持 | — |
+| 百炼 | wan2.7-r2v | — | — | — | 支持 |
+| 百炼 | wan3.0-video、wan3.0-video-prime | 支持 | 支持 | 支持 | 支持 |
+| PackyAPI | MiniMax-H3、Lite、Highspeed、Max | 支持 | 支持 | 支持 | 支持 |
+| PackyAPI | PixVerse v6、c1 | 支持 | 支持 | 支持 | — |
+| PackyAPI | PixVerse v6-max | 支持 | 支持 | — | — |
+
+PackyAPI 的 MiniMax-H3 使用 768p。百炼连接填写对应地域和业务空间的官方 API 地址。其余尺寸、时长和参考图上限随具体模型变化，以 `describe` 返回的字段和模式为准。
+
+## FFmpeg 与 ffprobe
+
+使用 `art-workshop video media status` 检测。Windows x64、macOS arm64/x64 缺少可用工具时，首次需要处理视频的操作会在用户级缓存自动安装；已有通过检测的 FFmpeg 和 ffprobe 可直接使用。指定 `ffmpegPath` 或 `VANT_FFMPEG` 时，使用 FFmpeg 可执行文件的绝对路径，并将 ffprobe 放在同一目录。安装缓存独立于项目，无需修改系统 PATH。
+
+## 项目与资产
 
 独立工具的视频模型及工作流配置保存在工程 `.vant/config/video.json`，任务、素材与成片保存在 `.vant/video`。与图片通道分别读取各自的配置和 revision，不迁移或覆盖已有图片对象。
 
