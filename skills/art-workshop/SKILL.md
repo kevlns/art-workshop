@@ -11,6 +11,8 @@ description: "处理图片、视频和 Spine 制作：图片讨论、风格、�
 
 制作、调整或交付 2D Spine 角色时，查阅同包技能 `vant-spine-production`，按当前阶段选择原型、拆件、绑定、动作或导出指导。在 Vant 中，用户要求将已确认的正式作品入美术仓或接入游戏时，接续工作台技能 `vant-asset-intake`。
 
+在 Apple Silicon 上部署本地模型前读取当前工具返回的部署指南，按其 PyTorch 与 MPS 环境检测结果选择本地或远程通道。
+
 按制作对象选择 `image`、`video` 或 `spine`。图片沿用下述会话与项目管线；视频参阅[视频通道](references/video.md)，骨骼动画参阅[Spine 制作指南](../vant-spine-production/SKILL.md)。
 
 判断本轮是讨论、生成还是编辑，再确定归属会话或项目任务。信息充分时直接使用对应结构化工具，不把普通讨论升级为生成。当前消息明确指定的对象和图片优先于历史推断。

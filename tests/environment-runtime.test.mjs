@@ -30,3 +30,13 @@ test('runtime downloads validate integrity before promotion and reuse only verif
  writeFileSync(file,'corrupt');await downloadChecked(url,hash,file);assert.equal(requests,3);assert.deepEqual(readFileSync(file),data);
  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));rmSync(root,{recursive:true,force:true});}
 });
+
+test('macOS recipe selects native wheels, interpreter and launch arguments independently of Windows',()=>{
+ const mac=deploymentGuide(undefined,'darwin').contract, windows=deploymentGuide(undefined,'win32').contract;
+ assert.equal(mac.torchIndex,'https://pypi.org/simple');
+ assert.deepEqual(mac.pythonCandidates,['.venv/bin/python']);
+ assert.ok(!mac.launchArgs.includes('--lowvram'));
+ assert.match(windows.torchIndex,/cu130$/);
+ assert.ok(windows.launchArgs.includes('--lowvram'));
+ assert.ok(windows.pythonCandidates.includes('python_embeded/python.exe'));
+});

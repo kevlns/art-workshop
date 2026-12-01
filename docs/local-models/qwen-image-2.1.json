@@ -69,5 +69,18 @@
       "pipSha256": "f4448a01e3ab2914c65f4ca59d4cacba6b2dbde19a483fbac46587f8bbaff424",
       "pipVersion": "26.1.2"
     }
+  },
+  "platforms": {
+    "darwin": {
+      "torchIndex": "https://pypi.org/simple",
+      "pythonCandidates": [
+        ".venv/bin/python"
+      ],
+      "launchArgs": [
+        "-s",
+        "ComfyUI/main.py",
+        "--disable-auto-launch"
+      ]
+    }
   }
 }

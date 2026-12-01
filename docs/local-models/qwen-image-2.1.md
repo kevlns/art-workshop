@@ -16,7 +16,9 @@
 
 先执行 environment prepare --directory <目标目录> --guide <指南ID>，自动选择契约支持的 Python 版本、复用兼容环境或保留旧虚拟环境后创建新环境；不要直接使用系统默认 Python。Windows 未发现兼容版本时自动下载契约固定且校验哈希的 Python 便携包与 pip 引导脚本，仅安装到目标目录，不修改系统 Python。源码检出契约指定提交，依赖安装在该 Python 环境。按模型契约将文件下载到 ComfyUI/models 下，先写临时文件，校验 SHA256 后改为最终文件；保留有效文件并支持续传。网络失败时检查已有代理，仅在当前命令使用，不修改系统代理。不自行安装或更新全局 npm 工具。
 
-低显存方案将文本编码器放在 CPU，服务使用 --disable-dynamic-vram --lowvram --disable-auto-launch。不要承诺显存一定充足。服务仅监听回环地址。端口占用时核对服务身份，不能将另一套环境误登记为当前目录。
+Apple Silicon 的本地方案使用 macOS 14 及以上、原生 Python、PyPI 的 arm64 PyTorch 和项目 .venv。先核对 torch.backends.mps.is_available()，再在该环境试跑模型并核验实际采样。按部署指南当前平台返回的 launchArgs 启动服务。
+
+Windows 的低显存方案将文本编码器放在 CPU，服务使用 --disable-dynamic-vram --lowvram --disable-auto-launch。不要承诺显存一定充足。服务仅监听回环地址。端口占用时核对服务身份，不能将另一套环境误登记为当前目录。
 
 ## 验收
 
