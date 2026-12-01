@@ -15,7 +15,7 @@ const inline = (kind) => `data:image/png;base64,${Buffer.from(kind).toString("ba
 const h3 = "MiniMax-H3";
 const seedance = "doubao-seedance-2-5-260628";
 
-function fixture(provider, models, steps, connection = {}) {
+function fixture(provider, selections, steps, connection = {}) {
   const calls = [];
   const fetcher = async (url, options) => {
     const step = steps[calls.length];
@@ -24,19 +24,19 @@ function fixture(provider, models, steps, connection = {}) {
     if (step instanceof Error) throw step;
     return typeof step === "string" ? new Response(step) : Response.json(step.payload ?? step, { status: step.httpStatus ?? 200 });
   };
+  const models = selections.map(value => typeof value === "string"
+    ? { id: value, modes: Object.keys(videoProviderCatalog(provider).find(model => model.id === value).modes) } : value);
   const settings = { connection: { provider, models, ...connection }, apiKey, fetcher };
   return { settings, calls, adapter: createRemoteVideoProvider(settings) };
 }
 
-test("catalog scopes Packy models and declares real task capabilities", () => {
-  const catalog = videoProviderCatalog("packyapi", "video");
+test("Packy catalog includes all supported models and their generation capabilities", () => {
+  const catalog = videoProviderCatalog("packyapi");
   assert.deepEqual(catalog.map((item) => item.id), [
     h3, "MiniMax-H3-Lite", "MiniMax-H3-Highspeed", "MiniMax-H3-Max", "v6", "c1", "v6-max"
   ]);
-  assert.deepEqual(videoProviderCatalog("packyapi", "video-sale").map(({ id }) => id), [h3]);
   assert.deepEqual(catalog[0].fields.resolution.enum, ["768p"]);
   assert.ok(videoProviderCatalog("minimax")[0].fields.resolution.enum.includes("2k"));
-  assert.deepEqual(videoProviderCatalog("packyapi", "image"), []);
   assert.equal(catalog.find(({ id }) => id === "v6").modes.boundary.last, true);
   assert.equal(catalog.find(({ id }) => id === "v6-max").modes.boundary.last, false);
   assert.equal(catalog.find(({ id }) => id === "c1").modes.reference, undefined);
@@ -117,7 +117,7 @@ test("Packy dispatches PixVerse modes without a separate upload and preserves in
     { ErrCode: 0, Resp: { status: 5 } },
     { ErrCode: 0, Resp: { status: 1, url: output } },
     { task: { status: "succeeded", content: { url: output } } }
-  ], { group: "video" });
+  ]);
   const { id } = await adapter.submit({ model: "v6", config: config("text", { ratio: "21:9" }) });
   assert.equal(id, "9223372036854775807");
   await adapter.submit({ model: "v6-max", config: config("boundary"), assets: [picture("first")] });
@@ -146,9 +146,23 @@ test("read-only checks verify auth independently of generation capability", asyn
   const direct = fixture("ark", [seedance], [{ items: [], total: 0 }]);
   assert.deepEqual(await checkVideoProvider(direct.settings), { ok: true, models: null, missingModels: null });
   assert.equal(direct.calls[0].method, "GET");
-  const packy = fixture("packyapi", [h3, "c1"], [{ data: [{ id: h3 }, { id: "not-a-video-model" }] }], { group: "video" });
+  const packy = fixture("packyapi", [h3, "c1"], [{ data: [{ id: h3 }, { id: "v6" }, { id: "not-a-video-model" }] }]);
   assert.deepEqual(await checkVideoProvider(packy.settings), { ok: true, models: [h3], missingModels: ["c1"] });
   assert.equal(packy.calls[0].url.pathname, "/v1/models");
+});
+
+test("a direct submit enforces the connection's saved model modes before any HTTP request", async () => {
+  const { adapter, calls } = fixture("packyapi", [{ id: h3, modes: ["text"] }], [{ task_id: "original" }]);
+  const advertised = videoProviderCatalog("packyapi")[0];
+  for (const [model, mode, assets] of [
+    [advertised, "boundary", [picture("first")]],
+    [advertised, "reference", [picture("reference")]],
+    ["v6", "text", []]
+  ]) {
+    await assert.rejects(adapter.submit({ model, config: config(mode), assets }), { code: "video-remote-invalid" });
+  }
+  assert.equal(calls.length, 0);
+  assert.deepEqual(await adapter.submit({ model: h3, config: config("text") }), { id: "original" });
 });
 
 test("connection validation, ambiguous submission and provider errors never expose secrets", async () => {

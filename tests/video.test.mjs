@@ -8,7 +8,9 @@ import {existsSync} from 'node:fs';
 import {join,dirname,delimiter,isAbsolute,relative,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {randomUUID,createHash,randomBytes} from 'node:crypto';
-import {createVideoChannel,isVideoUploadBase64,assertVideoRuntime,LocalVideoRuntime,projectPath} from '../lib/video.mjs';
+import {fileURLToPath} from 'node:url';
+import {createVideoChannel,isVideoUploadBase64,assertVideoRuntime,LocalVideoRuntime,projectPath,
+  configuredVideoModels,migrateVideoSettings,validateVideoSettings} from '../lib/video.mjs';
 import sharp from 'sharp';
 import {execute as runProcess} from '../lib/video/process.mjs';
 const ffmpeg=process.env.VANT_FFMPEG||(process.env.PATH||'').split(delimiter).map(path=>join(path,process.platform==='win32'?'ffmpeg.exe':'ffmpeg')).find(existsSync)||'';
@@ -64,6 +66,86 @@ test('a supplied global environment is frozen while the CLI default keeps its pr
  const snapshot={scope:'global',revision:'global-revision',settings:{...project.settings,ffmpegPath:'global-ffmpeg'}},shared=createVideoChannel({root,settingsSnapshot:snapshot,fetcher:async()=>new Response('{}',{status:200})});t.after(()=>shared.dispose());snapshot.settings.ffmpegPath='mutated-caller-value';
  const observed=await shared.execute('settings.get',{});assert.equal(observed.scope,'global');assert.equal(observed.revision,'global-revision');assert.equal(observed.settings.ffmpegPath,'global-ffmpeg');observed.settings.ffmpegPath='mutated-reader-value';assert.equal((await shared.models.get()).ffmpegPath,'global-ffmpeg');
  await assert.rejects(shared.execute('settings.save',{settings:project.settings,expectedRevision:'global-revision'}),error=>error.code==='video-global-settings-required');await assert.rejects(shared.models.save(project.settings),error=>error.code==='video-global-settings-required');assert.equal(await readFile(file,'utf8'),before);assert.equal((await legacy.execute('settings.get',{})).settings.ffmpegPath,'project-ffmpeg');
+});
+
+test('CLI reads legacy video connections without changing their CAS and only saves explicit supported modes',{skip:!videoSupported},async t=>{
+ const root=await mkdtemp(join(tmpdir(),'video-mode-settings-'));t.after(()=>safeRemove(root));
+ await mkdir(join(root,'.vant/config'),{recursive:true});
+ const path=join(root,'.vant/config/video.json');
+ const connection={id:'main',provider:'packyapi',baseUrl:'https://cf.api.fan',group:'video-sale',models:['MiniMax-H3']};
+ const legacy={localEndpoint:'http://127.0.0.1:9/',connections:[connection]};
+ const raw=JSON.stringify(legacy);await writeFile(path,raw);
+ const cli=async (...args)=>runProcess(process.execPath,[fileURLToPath(new URL('../art-workshop.mjs',import.meta.url)),'video',...args],{cwd:root,allowFailure:true});
+ const get=await cli('settings','get');assert.equal(get.code,0,get.stdout);
+ const {settings,revision}=JSON.parse(get.stdout);
+ const [original]=configuredVideoModels(settings);
+ const expected=createHash('sha256').update(JSON.stringify(['main','packyapi','MiniMax-H3'])).digest('hex');
+ assert.equal(original.id,'remote-'+expected);
+ assert.deepEqual(settings.connections[0].models,[{id:'MiniMax-H3',modes:['text','boundary','reference']}]);
+ assert.equal(Object.hasOwn(settings.connections[0],'group'),false);
+ assert.equal(revision,createHash('sha256').update(raw).digest('hex'));
+ assert.equal(await readFile(path,'utf8'),raw);
+ assert.deepEqual(migrateVideoSettings(legacy),settings);
+ assert.throws(()=>validateVideoSettings(legacy));
+ for(const choices of [
+   [{id:'MiniMax-H3',modes:[]}], [{id:'MiniMax-H3',modes:['text','text']}],
+   [{id:'v6-max',modes:['reference']}], [{id:'v6',modes:['text']},{id:'v6',modes:['boundary']}]
+ ]) assert.throws(()=>validateVideoSettings({...settings,connections:[{...settings.connections[0],models:choices}]}));
+ settings.connections[0].models[0].modes=['boundary'];
+ await writeFile(join(root,'input.json'),JSON.stringify({settings,expectedRevision:revision}));
+ const save=await cli('settings','save','--input','input.json','--operation','save-modes');
+ assert.equal(save.code,0,save.stdout);
+ const written=JSON.parse(await readFile(path,'utf8'));
+ assert.deepEqual(written.connections[0].models,[{id:'MiniMax-H3',modes:['boundary']}]);
+ const [selected]=configuredVideoModels(written);
+ assert.equal(selected.id,original.id);
+ assert.deepEqual(Object.keys(selected.modes),['boundary']);
+ assert.equal(selected.maximumReferences,0);
+});
+
+test('disabled generation modes are rejected while a legacy frozen run keeps its exact upstream identity',{skip:!videoSupported},async t=>{
+ const root=await mkdtemp(join(tmpdir(),'video-mode-frozen-run-'));t.after(()=>safeRemove(root));
+ const connection={id:'main',provider:'packyapi',baseUrl:'https://cf.api.fan',models:[{id:'MiniMax-H3',modes:['boundary']}]};
+ const settings={connections:[connection],models:[]};
+ const calls=[];
+ const api=createVideoChannel({root,runtime:{status:async()=>({})},resolveVideoCredential:async binding=>{
+   assert.equal(binding.id,'main');assert.equal(Object.hasOwn(binding,'group'),false);
+   return 'test-secret';
+ },fetcher:async (url,options)=>{
+   calls.push([options.method,url.pathname]);
+   return Response.json({task:{status:'queued'}});
+ }});
+ t.after(()=>api.dispose());
+ await api.models.save(settings);
+ const [selected]=await api.models.catalog();
+ let task=await api.execute('task.create',{name:'Task'});
+ task=await api.execute('operation.create',{taskId:task.id,modelId:selected.id});
+ let [op]=task.operations;
+ const input={taskId:task.id,operationId:op.id};
+ task=await api.execute('operation.update',{...input,revision:op.revision,config:{...op.config,mode:'text',prompt:'A paper sail'}});
+ [op]=task.operations;
+ await assert.rejects(api.execute('operation.run',{...input,revision:op.revision,requestId:'blocked'}),/生成方式|工作方式/);
+ assert.equal(calls.length,0);
+ const legacySnapshot={scope:'global',revision:'frozen-global',settings:{connections:[{...connection,group:'video-sale',models:['MiniMax-H3']}]}};
+ const historical=createVideoChannel({root,runtime:{status:async()=>({})},settingsSnapshot:legacySnapshot});
+ t.after(()=>historical.dispose());
+ const [original]=await historical.models.catalog();
+ delete original.connection.models;
+ original.connection.group='video-sale';
+ const file=join(root,'.vant/video/project.json');
+ const state=JSON.parse(await readFile(file,'utf8'));
+ state.tasks[0].operations[0].runs.push({id:'original-run',requestId:'original-request',status:'running',
+   endpoint:connection.baseUrl,config:op.config,model:original,upstreamId:'original-upstream'});
+ const raw=JSON.stringify(state);await writeFile(file,raw);
+ const read=await api.execute('task.read',{taskId:task.id});
+ const [legacyRun]=read.operations[0].runs;
+ assert.deepEqual(legacyRun.model.connection.models,[{id:'MiniMax-H3',modes:['text','boundary','reference']}]);
+ assert.equal(Object.hasOwn(legacyRun.model.connection,'group'),false);
+ assert.equal(await readFile(file,'utf8'),raw);
+ const resumed=await api.execute('operation.resume',{...input,runId:'original-run'});
+ assert.equal(resumed.operations[0].runs[0].upstreamId,'original-upstream');
+ assert.ok(calls.length > 0);
+ assert.ok(calls.every(call=>JSON.stringify(call)===JSON.stringify(['GET','/v2/query/video_generation/original-upstream'])));
 });
 
 test('disposing a submitted video channel preserves the upstream generation and reopening resumes its exact identity',{skip:requiresMedia},async t=>{

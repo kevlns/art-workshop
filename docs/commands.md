@@ -2496,7 +2496,7 @@ v-cli art video snapshot [--input <file>]
 
 ### video settings get
 
-读取视频设置及CAS版本
+读取视频连接的模型与生成方式以及设置版本
 
 ```sh
 v-cli art video settings get [--input <file>]
@@ -2512,7 +2512,7 @@ v-cli art video settings get [--input <file>]
 
 ### video settings save
 
-按expectedRevision保存视频设置
+按 expectedRevision 保存视频设置，远程模型需指定 id 与 modes
 
 ```sh
 v-cli art video settings save --input <file> --operation <id>
