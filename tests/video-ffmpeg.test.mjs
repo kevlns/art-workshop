@@ -8,6 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { test } from 'node:test';
 import { createFfmpegEnvironment } from '../lib/video/ffmpeg.mjs';
 import { assertManagedArchitecture, stageFfmpeg } from '../lib/video/ffmpeg-install.mjs';
+import { assertVideoRuntime } from '../lib/video/resource.mjs';
 
 async function temp(t) {
   const root = await mkdtemp(join(tmpdir(), 'art-ffmpeg-test-'));
@@ -15,7 +16,19 @@ async function temp(t) {
   return root;
 }
 
-test('FFmpeg status is read-only and concurrent installs share progress and a retryable failure', async t => {
+test('FFmpeg status reads no download and creates no install files', async t => {
+  const root = await temp(t), cacheRoot = join(root, 'cache');
+  const environment = createFfmpegEnvironment({env: {}, cacheRoot, platform: 'win32', arch: 'x64',
+    fetcher: () => assert.fail('status started a download'),
+  });
+  assert.equal((await environment.status()).status, 'missing');
+  assert.deepEqual(await readdir(root), []);
+});
+
+const installRuntime = (() => {
+  try { assertVideoRuntime(); return true; } catch { return false; }
+})();
+test('concurrent FFmpeg installs share progress and a retryable failure', {skip:!installRuntime}, async t => {
   const root = await temp(t), cacheRoot = join(root, 'cache');
   const started = Promise.withResolvers(), release = Promise.withResolvers();
   const calls = [];
@@ -27,8 +40,6 @@ test('FFmpeg status is read-only and concurrent installs share progress and a re
       return new Response(null, {status: 503});
     },
   });
-  assert.equal((await environment.status()).status, 'missing');
-  assert.deepEqual(await readdir(root), []);
   const first = environment.ensure();
   const progress = [];
   const second = environment.ensure({}, {onProgress: state => progress.push(state)});
