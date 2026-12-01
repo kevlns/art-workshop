@@ -49,3 +49,9 @@ DSH 负责自己的权限、项目与会话身份、原生附件准入及外层�
 ## 验证边界
 
 协议 fixture、真实 FFmpeg 媒体处理、包安装和 DSH 界面分别验证。fake HTTP 返回的生成结果只证明调用、恢复与产物处理机制，不代表真实 GPU 或远程模型完成生成。未发布的源码与本地开发链接不代表 npm 已更新。
+
+### 远程视频与媒体工具
+
+视频 SDK 的 `createVideoChannel({ root, workspaceId, resolveVideoCredential })` 支持异步凭据解析函数。连接包含 `id`、`provider`、`baseUrl` 和 `models`，PackyAPI 另填 `group`。独立 CLI 可从当前进程的 `VANT_VIDEO_CONNECTION_KEYS` 读取 JSON 数组，每项以 `id`、`provider`、`baseUrl` 绑定 `key`；桌面插件通过 DSH 凭据管理自动提供。读取模型列表与校验参数均不会创建付费任务。
+
+`createFfmpegEnvironment().status()` 检测 ffmpeg 与 ffprobe，`.ensure(settings, {signal,onProgress})` 可复用或安装匹配平台的一对可执行文件。剪辑及取帧按需安装。生成结果在原任务下下载并校验，可据实际视频元数据确认帧率与尺寸。

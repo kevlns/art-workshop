@@ -48,7 +48,12 @@ if(channel==='video'){
       input=JSON.parse(await readFile(file,'utf8'));
       if(!input||typeof input!=='object'||Array.isArray(input))throw Object.assign(new Error('视频请求必须为JSON对象'),{code:'video-input-invalid'});
     }
-    api=createVideoChannel({root,workspaceId});
+    const resolveVideoCredential = c => {
+      const bindings = JSON.parse(process.env.VANT_VIDEO_CONNECTION_KEYS || '[]');
+      if (!Array.isArray(bindings)) throw Error('视频凭据环境格式无效');
+      return bindings.find(b => b.id === c.id && b.provider === c.provider && b.baseUrl === c.baseUrl)?.key;
+    };
+    api=createVideoChannel({root,workspaceId,resolveVideoCredential});
     const readonly=readActions.has(action)||action==='media.status';
     const result=readonly?await api.execute(action,input):await (await import('./lib/channel-operation.mjs')).executeChannelOperation({root,workspaceId,operationId:values.operation,action,input,execute:()=>api.execute(action,input)});
     console.log(JSON.stringify(result,null,2));

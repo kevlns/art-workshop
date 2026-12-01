@@ -14,7 +14,7 @@
 
 Apple Silicon 使用系统或 Homebrew 中的媒体工具。Qwen 的本地部署按当前平台提供 PyTorch 运行环境，macOS 14 及以上使用 MPS。
 
-图片通道需要 Node.js 20.9 及以上；视频通道需要 Node.js 22.13 及以上及 SQLite 支持。本地生成还需工具检测通过的 Python、显卡驱动与 ComfyUI 环境；视频合成和取帧需要 FFmpeg / ffprobe。 Spine 拆件与编译在本地执行，WebGL 取帧需要 Chrome、Edge 或 Chromium。
+图片通道需要 Node.js 20.9 及以上；视频通道需要 Node.js 22.13 及以上及 SQLite 支持。本地生成还需工具检测通过的 Python、显卡驱动与 ComfyUI 环境；视频云生成支持 MiniMax、方舟、百炼及 PackyAPI。视频合成和取帧使用 FFmpeg 与 ffprobe，Windows x64 和 macOS arm64/x64 可自动检测安装。 Spine 拆件与编译在本地执行，WebGL 取帧需要 Chrome、Edge 或 Chromium。
 
 ```sh
 npm install -g @kevlns/art-workshop
