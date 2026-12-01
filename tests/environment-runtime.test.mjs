@@ -13,7 +13,7 @@ test('pinned ComfyUI portable Python 3.13 is within the supported deployment ran
  assert.equal(compatiblePython([3,10,9],contract),false);
 });
 test('runtime selects a compatible interpreter rather than the first existing executable',()=>{
- const root=mkdtempSync(join(tmpdir(),'art-python-selection-'));const contract=deploymentGuide().contract;
+ const root=mkdtempSync(join(tmpdir(),'art-python-selection-'));const contract=deploymentGuide(undefined,'win32').contract;
  try {for(const relative of contract.pythonCandidates){const file=join(root,relative);mkdirSync(join(file,'..'),{recursive:true});writeFileSync(file,'preserve');}
  const inspected=inspectPython(root,contract,path=>path.includes('python_embeded')?[3,14,7]:[3,12,10]);
  assert.equal(inspected.python,'.venv/Scripts/python.exe');assert.equal(inspected.compatible,true);
