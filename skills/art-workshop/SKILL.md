@@ -21,6 +21,7 @@ description: "处理图片、视频和 Spine 制作：图片讨论、风格、�
 
 - 整理或回填美术表述前读取 [表达规范](references/expression.md)，本会话已掌握时直接沿用。需要 Getty 核实时，先从中文意图提炼英文专业词，在一个批次中通过 vant_art_getty 查询，再按原始上下文校验候选；失败或无匹配保留原表达，不阻塞其他内容，不重试或另找调用路径。
 - 编写或修订生图提示词时读取 [提示词写法](references/prompting.md)：分层骨架、术语具体化、逐章判断改还是沿用。
+- 每次生成前读取 [生成参数决策](references/parameters.md)：逐项决定种子、模型字段与本地采样，不允许留默认值不表态；只传模型声明过的参数。
 - 要把一批图套同一风格，或决定走会话直出还是项目风格包，读取 [批量与风格迁移](references/batch-and-style.md)。
 - 参考图风格讨论、分析并填写风格草稿，读取 [风格讨论与回填](references/style-discussion.md)。
 - 会话探索、新图及修改上一轮产物，读取 [会话管线](references/conversation.md)，使用 vant_art_conversation。
