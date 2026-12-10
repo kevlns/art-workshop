@@ -2,6 +2,13 @@
 
 # 更新日志
 
+## 1.0.2 · 2026-12-10
+
+- 图片新增 GPT Image 2.6 Flare 与 Sunburst，画质档位在 auto、low、medium、high 之外增加 xhigh 与 max。本轮只接入静态图输出。
+- 图片新增 MiniMax H3-Image 与 Highspeed，使用独立的 minimax-images 协议和适配器，不与 OpenAI Images 共用请求与回执语义。
+- MiniMax 适配器按项判定结果：上游只对成功项计费，失败项作为确定失败回执，不标记为待核对。单次请求只生成一张，批量会丢弃已计费的产物。
+- MiniMax 声明负向约束并入主提示词，且不发送 seed、蒙版和透明背景参数。
+
 ## 1.0.1 · 2026-12-01
 
 - 视频支持 MiniMax、方舟 Seedance、百炼 Wan 和 PackyAPI。每条连接可按模型启用所需的生成方式。
