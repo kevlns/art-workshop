@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import { compileConversation } from '../lib/conversation.mjs';
 import { loadSettings } from '../lib/settings.mjs';
 import { hash, readJson, writeJson } from '../lib/shared.mjs';
-import { styleContractHash } from '../lib/style-contract.mjs';
+import { assertExecutableStyle, styleContractHash } from '../lib/style-contract.mjs';
 import { sha256File } from '../lib/bl.mjs';
 
 const base = { sessionId: 'session-pack', requestId: 'request-pack', mode: 'generate', prompt: '一个圆形播放按钮图标，居中', size: '1024*1024' };
@@ -150,5 +150,18 @@ test('a tampered sample file is rejected before the plan is used', async () => {
     assert.equal(plan.refs.length, 1);
     writeFileSync(join(root, 'projects/cellgame/styles/cellgame', sample.path), 'tampered');
     await assert.rejects(compileConversation({ ...base, stylePack: packOf(root) }, settings), /运行时参考缺失或已改变/);
+  } finally { rmSync(root, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 }); }
+});
+
+test('a style pack plan carries its core snapshot, so task start does not mistake it for an old style plan', async () => {
+  const { root, settings } = settingsFor('gpt-image-2.6-flare', 'openai-images');
+  try {
+    adoptSamples(root, 1);
+    const plan = await compileConversation({ ...base, stylePack: packOf(root) }, settings);
+    assert.doesNotThrow(() => assertExecutableStyle(plan));
+    assert.equal(plan.snapshots.core.coreHash, plan.sources.coreHash);
+    assert.equal(hash(plan.snapshots.core), hash(readJson(join(root, 'projects/cellgame/styles/cellgame/core.json'))), '快照保留编译时的那份核心');
+    const plain = await compileConversation({ ...base }, settings);
+    assert.equal(plain.snapshots.core, undefined, '没有引用风格包的会话不写入核心快照');
   } finally { rmSync(root, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 }); }
 });
